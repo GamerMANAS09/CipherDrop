@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<body>
+<h2>Test Encryption</h2>
+<input type="file" id="fileInput" />
+<input type="text" id="password" placeholder="Enter password" />
+<button onclick="encrypt()">Encrypt</button>
+<button onclick="decrypt()">Decrypt</button>
+
+<script>
+    async function encrypt() {
+        const file = document.getElementById('fileInput').files[0];
+        const password = document.getElementById('password').value;
+
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('password', password);
+
+        const response = await fetch('http://localhost:5000/api/encrypt', {
+            method: 'POST',
+            body: formData
+        });
+
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = file.name + '.enc';
+        a.click();
+    }
+
+    async function decrypt() {
+        const file = document.getElementById('fileInput').files[0];
+        const password = document.getElementById('password').value;
+
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('password', password);
+
+        const response = await fetch('http://localhost:5000/api/decrypt', {
+            method: 'POST',
+            body: formData
+        });
+
+        if (!response.ok) {
+            const err = await response.json();
+            alert('Error: ' + err.error);
+            return;
+        }
+
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'decrypted_' + file.name;
+        a.click();
+    }
+</script>
+</body>
+</html>
